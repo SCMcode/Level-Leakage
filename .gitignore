@@ -1,0 +1,7 @@
+__pycache__/
+.vscode/
+arxiv/
+.DS_Store
+entsoe/
+.conda/
+*.ipynb_checkpoints

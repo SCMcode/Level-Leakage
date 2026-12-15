@@ -1,44 +1,13 @@
-"""
-Tables 3 to 8 of the paper for DK1, DE-LU, FR and ES, from the forecasts of run_models.py. Test period
-January 2021 to September 2025, shrinkage from January 2022 with the retention chosen on the previous
-12 months.
-
-  metrics    rank correlation across the 32-forecast pool between error metrics and mean regret (Table 3)
-  cross      leakage share, optimal retention and reduction of regret from removing the leakage, by
-             market and class, with pooled ridge as the control without leakage (Table 4), the
-             regret levels of the benchmarks in the text, the share of the gap to pooled ridge that
-             the assembled forecast closes and the tuned penalties of the benchmarks
-  shrink     leakage shrinkage with the retention chosen by shape MSE or by regret, lossless battery (Table 5)
-  direction  amplitude and direction components of the shape error, leakage-only experiment (Table 6)
-  thief      temporal hierarchies on the own-hour and the common design, ridge (Table 7)
-  dose       leakage share, mean squared leakage and lossless battery gains by design and period
-             (Table 7, Spearman correlations)
-  lags       robustness of the tests of Table 3 to the number of Newey-West lags
-
-Reductions are in percent of the mean daily regret of the reference forecast. Stars give the
-two-sided p-value of a Diebold-Mariano test of the daily regret difference with Newey-West standard
-errors (Bartlett kernel, 7 lags): *** p < 0.01, ** p < 0.05, * p < 0.10. Statements across several
-markets and classes use one-sided p-values adjusted by the method of Holm, printed below the tables.
-
-The parts run in parallel, one process each, and their output is written in the order above to
-results_out.txt in the project folder.
-
-Usage: python tables.py [part ...]      (default: all parts)
-"""
 import os
-
 for _v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"]:
     os.environ.setdefault(_v, "1")
-
 import contextlib
 import io
 import sys
 from concurrent.futures import ProcessPoolExecutor
-
 import numpy as np
 import pandas as pd
 from scipy.stats import norm, spearmanr
-
 import data
 import decisions as dec
 

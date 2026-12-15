@@ -1,40 +1,4 @@
-"""
-Data, regressors and settings of the study for the four markets DK1, DE-LU, FR and ES.
-
-The scripts are in the project folder, the data in data/, the cached forecasts in mk/, and the tables
-(results_out.txt) and figures are written to the project folder.
-
-  data.py        data, regressors and settings (this file)
-  decisions.py   the three decisions and their daily costs
-  models.py      the forecasting models
-  run_models.py  runs all forecasts and caches them in mk/
-  tables.py      Tables 3 to 8 of the paper, written to results_out.txt
-  figures.py     Figures 1 to 3 of the paper
-
-Sources, in data/:
-  entsoe_{zone}.csv   hourly day-ahead prices and day-ahead forecasts of load, onshore wind, offshore
-                      wind and solar generation, UTC, October 2018 to September 2025, from the File
-                      Library of the ENTSO-E Transparency Platform
-  fuels.csv           daily closing prices of TTF gas, Rotterdam coal, Brent oil and EUA futures,
-                      common to the four markets
-
-build_panel(zone) returns one row per delivery day and hour on local days (Europe/Brussels, the same
-clock as Copenhagen, Paris and Madrid). As in Lago et al. (2021), the two prices of the duplicated
-autumn hour are averaged and the missing spring hour is interpolated from its neighbours. A gap of
-at most one hour in the prices and of at most 6 hours in a forecast is interpolated linearly, and days
-with a longer gap are dropped. A wind or solar series is zero before it starts (offshore
-wind in FR before 2022 and in ES), and later gaps stay missing. Two data errors are corrected.
-The French solar forecast is published one hour late from 28 March to 31 October 2021 and is shifted
-back by one hour, and a solar forecast in an hour and calendar month in which it is zero on at least
-90% of the days is set to zero, which removes isolated night-time values.
-
-features(panel) adds the regressors available before the noon auction on day d-1: prices of d-1,
-d-2 and d-7, daily summaries of the prices of d-1, and the fuel and carbon prices of the last close
-on or before d-2 (weekends and holidays carry the previous close). model_frame adds the within-day
-deviations of the hour-specific regressors and the level and shape targets.
-"""
 import os
-
 import pandas as pd
 
 ZONES = ["DK1", "DE_LU", "FR", "ES"]

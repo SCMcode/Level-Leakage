@@ -1,14 +1,3 @@
-"""
-The decisions of Table 1 and their daily costs for a forecast F and realised prices Y (days x 24).
-
-  flexible load     buys 4 MWh in the 4 hours with the lowest forecast price, at most 1 MWh per hour
-  battery           buys at most 1 MWh to charge and sells at most 1 MWh per hour, stores eta times the
-                    energy it buys, holds at most 2 MWh and is empty at the start and end of the day,
-                    dispatched on the forecast by dynamic programming over a 0.1 MWh grid, which is
-                    exact for eta in {1, 0.8} (python decisions.py checks it against a mixed-integer program)
-  electric boiler   1 MWh of heat per hour from electricity (efficiency 1) or from the gas option at
-                    (gas + 0.202 EUA) / 0.9 per MWh, whichever has the lower forecast cost
-"""
 import numpy as np
 
 

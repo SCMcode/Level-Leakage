@@ -1,36 +1,9 @@
-"""
-Forecasting models. Every model is re-estimated on the first day of each test month on the previous
-data.WINDOW days and forecasts the 24 prices of every day of that month. Each function returns a dict
-of data frames (days x 24) with named forecasts.
-
-  ridge_forecasts   hour-by-hour ridge with tuned penalties for one of the designs of data.DESIGNS:
-                    direct and shape target on the own-hour design, Block and Spread THieF, and for
-                    the full design the same methods on the common design, in which all models use
-                    the regressors of all 24 hours
-  lear_forecasts    LEAR: one AIC lasso per hour on the 24-hour LEAR design, direct and shape target
-  class_forecasts   gradient boosting (one model with the hour as a feature) and pooled ridge (one
-                    coefficient vector with hour dummies), direct and shape target, and for pooled
-                    ridge the ridge forecast of the daily mean of the level-deviation benchmark, both
-                    ridges with penalties tuned like the hour-by-hour models
-  pool_forecasts    the forecast pool of Table 3: 8 information sets, hour-by-hour ridge with a
-                    penalty of 10 or gradient boosting
-
-Shape-target forecasts are centred, so that they sum to zero over the day. Linear models standardise
-their regressors with Scaler. Ridge penalties are tuned at every refit: each group of models (the 24
-hourly direct models, the spread models, the block models) gets one penalty from GRID, chosen by the
-mean squared error of its own targets on the last VAL days of the window after fitting on the rest. A
-common penalty keeps hour-specific penalties out of the leakage. The shape-target models of the
-own-hour design use the penalty of the direct models, so that the two shapes differ exactly by the
-leakage.
-"""
 import itertools
 import time
-
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import LassoLarsIC, Ridge as SkRidge
-
 import data
 
 GRID = [1.0, 10.0, 100.0, 1000.0, 3000.0, 10000.0]

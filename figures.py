@@ -1,24 +1,6 @@
-"""
-Figures of the paper, saved as PDF in the project folder.
-
-  mechanism  Figure 1, fig_mechanism.pdf: level leakage on one delivery day, DK1, hour-by-hour ridge
-             with full information. Among the days of 2023-2024 whose leakage share lies between the
-             25th and the 75th percentile, the day is the one on which removing the leakage lowers
-             the flexible-load regret most. Hours are numbered 1 to 24.
-  prices     Figure 2, fig_prices.pdf: day-ahead prices of the four markets, weekly averages of the
-             daily mean, minimum and maximum hourly price.
-  leakage    Figure 3, fig_leakage.pdf: monthly leakage share of hour-by-hour ridge and dispersion of
-             the training levels.
-
-The numbers quoted with the figures in the text are printed.
-
-Usage: python figures.py [figure ...]      (default: all figures)
-"""
 import os
 import sys
-
 import matplotlib
-
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -26,7 +8,6 @@ import pandas as pd
 from matplotlib.patches import Patch
 from matplotlib.ticker import PercentFormatter
 from scipy.stats import spearmanr
-
 import data
 import decisions as dec
 from tables import Market, shp

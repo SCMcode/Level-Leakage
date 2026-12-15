@@ -1,29 +1,9 @@
-"""
-Runs all forecasts of the paper and caches them in mk/ as dicts of named data frames:
-
-  mk_ridge_{zone}_{design}.pkl   hour-by-hour ridge and temporal hierarchies, one file per design
-  mk_lear_{zone}.pkl             LEAR
-  mk_boosting_{zone}.pkl         gradient boosting
-  mk_pooled_{zone}.pkl           pooled ridge and the daily-mean model of the level-deviation benchmark
-  mk_pool_{zone}_{model}_{w}.pkl forecast pool of Table 3, model ridge or boosting, window w days
-
-There are 11 forecast sets per market. The 44 tasks of the four markets are independent and run in
-parallel, one process with one thread each and by default one process per CPU core. A finished task is
-skipped when the script is run again, and an interrupted task leaves no file, so delete mk/ after a
-change of data or settings.
-
-Usage: python run_models.py [ZONE ...] [--jobs N]
-"""
 import os
-
 for _v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"]:
     os.environ.setdefault(_v, "1")  # one thread per process, parallelism across tasks
-
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
-
 import pandas as pd
-
 import data
 import models
 

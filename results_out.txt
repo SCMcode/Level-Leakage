@@ -1,0 +1,48 @@
+
+==== cross (Table 4): leakage and reduction of regret from removing it (%), 2021-2025
+DK1: 1714 test days, assembled ridge closes 115% of the lossless battery gap between direct and pooled ridge, median penalty pooled ridge 100, daily mean 10
+DE-LU: 1732 test days, assembled ridge closes 58% of the lossless battery gap between direct and pooled ridge, median penalty pooled ridge 1000, daily mean 10
+FR: 1727 test days, assembled ridge closes 175% of the lossless battery gap between direct and pooled ridge, median penalty pooled ridge 1000, daily mean 10
+ES: 1727 test days, assembled ridge closes 41% of the lossless battery gap between direct and pooled ridge, median penalty pooled ridge 1000, daily mean 10
+market        class share (%) alpha* E|u|^2 2E[v'u]    flex bat_1.0 bat_0.8 eboiler
+   DK1        ridge       1.9   0.25   30.9   -15.3   5.9** 14.1*** 10.6***    -1.2
+   DK1         LEAR       2.5   0.14   41.5   -11.6   5.3**  9.2***  9.1***     0.5
+   DK1     boosting       7.1   0.30  116.0   -69.7     5.7  8.9*** 11.0***     2.1
+   DK1 pooled ridge       0.1   0.00    1.2     3.4    1.6*   0.8**    0.6*   0.9**
+   DK1  combination       1.3   0.40   21.8   -17.4    -2.2  5.3***     1.8    -0.1
+ DE-LU        ridge       1.5   0.21   28.0   -11.5 14.7***  7.1***  8.0***     1.2
+ DE-LU         LEAR       1.1   0.32   20.3   -13.0    4.2*  6.3***  5.7***     0.2
+ DE-LU     boosting       6.3   0.24  116.5   -55.2 16.7*** 16.0*** 21.9***     4.1
+ DE-LU pooled ridge       0.1   0.00    1.7     1.5    -0.2     0.2    -0.3     0.1
+ DE-LU  combination       1.1   0.37   19.6   -14.5  9.5***  4.4***    4.0*    -1.1
+    FR        ridge       3.3   0.08   48.4    -8.0  7.8***  8.0***  6.9***   2.5**
+    FR         LEAR       3.9   0.00   57.0    10.2     2.5  4.1***  3.6***    -0.5
+    FR     boosting       7.7   0.12  112.5   -26.1 20.9*** 12.4*** 16.3***     2.5
+    FR pooled ridge       0.1   1.00    1.8    -4.8    -0.1    -0.2  -3.5**    -0.0
+    FR  combination       1.8   0.08   25.5    -4.0   7.1**     0.7    2.4*     0.1
+    ES        ridge       1.2   0.22    8.8    -3.8  7.5***  8.1***   4.0**     0.1
+    ES         LEAR       1.5   0.21   10.5    -4.4 10.6*** 11.6***  9.0***     1.1
+    ES     boosting       5.6   0.31   39.7   -24.4 16.0*** 10.4*** 12.1***     3.1
+    ES pooled ridge       0.1   1.00    0.7    -2.3     0.0    -0.5    -0.6     0.3
+    ES  combination       1.0   0.37    7.1    -5.2    3.6*  6.4***   2.9**    -0.6
+Holm one-sided p, removal, flexible load: max 0.1202; DK1 ridge 0.0455, DK1 LEAR 0.0666, DK1 boosting 0.1202, DE-LU ridge 0.0002, DE-LU LEAR 0.1202, DE-LU boosting 0.0039, FR ridge 0.0019, FR LEAR 0.1202, FR boosting 0.0039, ES ridge 0.0115, ES LEAR 0.0000, ES boosting 0.0000
+Holm one-sided p, removal, lossless battery: max 0.0004; DK1 ridge 0.0000, DK1 LEAR 0.0000, DK1 boosting 0.0004, DE-LU ridge 0.0004, DE-LU LEAR 0.0004, DE-LU boosting 0.0000, FR ridge 0.0000, FR LEAR 0.0004, FR boosting 0.0000, ES ridge 0.0000, ES LEAR 0.0000, ES boosting 0.0000
+
+regret levels (EUR per day), level MSE and shape MSE of the benchmarks
+                        level MSE  shape MSE     flex  bat_1.0  bat_0.8  eboiler  leakage share
+DK1   ridge, direct        737.07     652.17    23.88    37.90    36.12    76.67            NaN
+      ridge, assembled     737.07     636.56    22.48    32.54    32.30    77.63            NaN
+      level-deviation      839.70     636.56    22.48    32.54    32.00    87.78            NaN
+      pooled ridge         846.51     702.76    27.19    33.23    38.58    90.86         0.0007
+DE-LU ridge, direct        619.39     499.36    14.38    19.98    19.93    46.57            NaN
+      ridge, assembled     619.39     482.88    12.27    18.57    18.33    45.99            NaN
+      level-deviation      677.42     482.88    12.27    18.57    18.21    52.51            NaN
+      pooled ridge         703.24     529.15    13.16    17.55    19.18    54.90         0.0010
+FR    ridge, direct        689.26     698.63    17.14    36.68    33.26    49.91            NaN
+      ridge, assembled     689.26     658.23    15.80    33.75    30.95    48.64            NaN
+      level-deviation      863.89     658.23    15.80    33.75    31.14    49.31            NaN
+      pooled ridge         745.04     717.19    16.89    35.01    32.15    51.36         0.0013
+ES    ridge, direct        336.66     187.12    10.72    15.95    16.37    37.38            NaN
+      ridge, assembled     336.66     182.12     9.92    14.66    15.71    37.35            NaN
+      level-deviation      356.93     182.12     9.92    14.66    15.71    40.17            NaN
+      pooled ridge         354.00     192.75    10.54    12.79    17.34    40.77         0.0010

@@ -5,8 +5,9 @@ January 2021 to September 2025, shrinkage from January 2022 with the retention c
 
   metrics    rank correlation across the 32-forecast pool between error metrics and mean regret (Table 3)
   cross      leakage share, optimal retention and reduction of regret from removing the leakage, by
-             market and class, with pooled ridge as the control without leakage (Table 4), and the
-             regret levels of the benchmarks in the text
+             market and class, with pooled ridge as the control without leakage (Table 4), the
+             regret levels of the benchmarks in the text, the share of the gap to pooled ridge that
+             the assembled forecast closes and the tuned penalties of the benchmarks
   shrink     leakage shrinkage with the retention chosen by shape MSE or by regret, lossless battery (Table 5)
   direction  amplitude and direction components of the shape error, leakage-only experiment (Table 6)
   thief      temporal hierarchies on the own-hour and the common design, ridge (Table 7)
@@ -235,7 +236,11 @@ def part_cross(M):
             levels[(NAMES[z], name)] = {"level MSE": ((G - m.Y).mean(1) ** 2).mean(),
                                          "shape MSE": (shp(G - m.Y) ** 2).mean(), **{k: r[k].mean() for k in DEC}}
         levels[(NAMES[z], "pooled ridge")]["leakage share"] = m.moments(Hp, m.g(m.pooled["shape"]))[3]
-        print(f"{NAMES[z]}: {len(m.days)} test days")
+        d, a, p = (levels[(NAMES[z], n)]["bat_1.0"] for n in ["ridge, direct", "ridge, assembled", "pooled ridge"])
+        pen = m.pooled["penalty"]
+        print(f"{NAMES[z]}: {len(m.days)} test days, assembled ridge closes {100 * (d - a) / (d - p):.0f}% of the "
+              f"lossless battery gap between direct and pooled ridge, median penalty pooled ridge "
+              f"{pen['pooled'].median():g}, daily mean {pen['level'].median():g}")
     print(pd.DataFrame(rows).to_string(index=False))
     print_holm("removal, flexible load", tests["flex"])
     print_holm("removal, lossless battery", tests["bat_1.0"])

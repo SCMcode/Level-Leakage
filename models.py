@@ -10,7 +10,8 @@ of data frames (days x 24) with named forecasts.
   lear_forecasts    LEAR: one AIC lasso per hour on the 24-hour LEAR design, direct and shape target
   class_forecasts   gradient boosting (one model with the hour as a feature) and pooled ridge (one
                     coefficient vector with hour dummies), direct and shape target, and for pooled
-                    ridge the ridge forecast of the daily mean of the level-deviation benchmark
+                    ridge the ridge forecast of the daily mean of the level-deviation benchmark, both
+                    ridges with penalties tuned like the hour-by-hour models
   pool_forecasts    the forecast pool of Table 3: 8 information sets, hour-by-hour ridge with a
                     penalty of 10 or gradient boosting
 
@@ -299,41 +300,71 @@ def dummies(z, col, n):
     return pd.get_dummies(z[col]).reindex(columns=range(n), fill_value=0).values
 
 
-def fit_predict(kind, tr, te, cols, target):
-    """Gradient boosting (kind 'boosting') or pooled ridge (kind 'pooled') on hourly rows."""
-    if kind == "boosting":
-        m = HistGradientBoostingRegressor(min_samples_leaf=40, categorical_features=[cols.index("hour")], **HGB)
-        return m.fit(tr[cols], tr[target]).predict(te[cols])
-    xc = [c for c in cols if c not in ("hour", "dow")]
-    sc = Scaler().fit(tr[xc])
-    X = lambda z: np.column_stack([sc.transform(z[xc]), dummies(z, "dow", 7), dummies(z, "hour", 24)])
-    return SkRidge(alpha=10.0).fit(X(tr), tr[target]).predict(X(te))
+def boosting(tr, te, cols, target):
+    """Gradient boosting on hourly rows with the hour as a categorical feature."""
+    m = HistGradientBoostingRegressor(min_samples_leaf=40, categorical_features=[cols.index("hour")], **HGB)
+    return m.fit(tr[cols], tr[target]).predict(te[cols])
 
 
-def daily_mean(tr, te):
-    """Ridge forecast of the daily mean price from the daily regressors and weekday dummies."""
-    sc = Scaler().fit(tr[data.DAILY])
-    X = lambda z: np.column_stack([sc.transform(z[data.DAILY]), dummies(z, "dow", 7)])
-    return SkRidge(alpha=10.0).fit(X(tr), tr["level"]).predict(X(te))
+def pooled_design(a):
+    """Regressors of pooled ridge, standardised on a: data.FULL with weekday and hour dummies."""
+    xc = [c for c in data.FULL if c not in ("hour", "dow")]
+    sc = Scaler().fit(a[xc])
+    return lambda z: np.column_stack([sc.transform(z[xc]), dummies(z, "dow", 7), dummies(z, "hour", 24)])
+
+
+def level_design(a):
+    """Regressors of the daily-mean model, standardised on a: the daily regressors and weekday dummies."""
+    sc = Scaler().fit(a[data.DAILY])
+    return lambda z: np.column_stack([sc.transform(z[data.DAILY]), dummies(z, "dow", 7)])
+
+
+def tune_rows(design, tr, target):
+    """One penalty from GRID for a ridge on the rows of tr, chosen as in tune_group by the mean squared
+    error of target on the last VAL days of the window after fitting on the rest."""
+    val = tr.date.isin(np.sort(tr.date.unique())[-VAL:])
+    a, b = tr[~val], tr[val]
+    X = design(a)
+    Xa, Xb = X(a), X(b)
+    err = [((SkRidge(alpha=lam).fit(Xa, a[target]).predict(Xb) - b[target]) ** 2).mean() for lam in GRID]
+    return GRID[int(np.argmin(err))]
+
+
+def fit_rows(design, tr, te, targets, lam):
+    """Forecasts of a ridge on the rows of tr for each target, with penalty lam."""
+    X = design(tr)
+    Xtr, Xte = X(tr), X(te)
+    return [SkRidge(alpha=lam).fit(Xtr, tr[t]).predict(Xte) for t in targets]
 
 
 def class_forecasts(kind, df):
     """Direct and shape-target forecasts of gradient boosting (kind 'boosting') or pooled ridge (kind
-    'pooled'), and for pooled ridge the forecast of the daily mean (days x 1)."""
+    'pooled'). Pooled ridge tunes its penalty on the price at every refit, and its shape-target model
+    uses the same penalty, so that the two differ exactly by the leakage. For pooled ridge also the
+    forecast of the daily mean of the level-deviation benchmark (days x 1), with its own tuned penalty,
+    and the chosen penalties."""
     days = df.drop_duplicates("date").reset_index(drop=True)
     out = {"direct": [], "shape": [], "level": []}
+    lams = []
     for mo in months():
         tr, te = (df[m] for m in window(df.date, mo))
         idx = pd.MultiIndex.from_frame(te[["date", "hour"]])
-        out["direct"].append(pd.Series(fit_predict(kind, tr, te, data.FULL, "price"), index=idx))
-        out["shape"].append(pd.Series(fit_predict(kind, tr, te, data.FULL, "shape"), index=idx))
-        if kind == "pooled":
+        if kind == "boosting":
+            direct, shape = (boosting(tr, te, data.FULL, t) for t in ["price", "shape"])
+        else:
+            lp = tune_rows(pooled_design, tr, "price")
+            direct, shape = fit_rows(pooled_design, tr, te, ["price", "shape"], lp)
             trd, ted = (days[m] for m in window(days.date, mo))
-            out["level"].append(pd.Series(daily_mean(trd, ted), index=ted["date"].values))
+            ll = tune_rows(level_design, trd, "level")
+            out["level"].append(pd.Series(fit_rows(level_design, trd, ted, ["level"], ll)[0], index=ted["date"].values))
+            lams.append(pd.Series({"pooled": lp, "level": ll}, name=mo))
+        out["direct"].append(pd.Series(direct, index=idx))
+        out["shape"].append(pd.Series(shape, index=idx))
         print(kind, mo, flush=True)
     res = {"direct": pd.concat(out["direct"]).unstack(), "shape": centred(pd.concat(out["shape"]).unstack())}
     if kind == "pooled":
         res["level"] = pd.concat(out["level"]).reindex(res["direct"].index).to_frame()
+        res["penalty"] = pd.DataFrame(lams)
     return res
 
 
